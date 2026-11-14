@@ -10,7 +10,7 @@ import PortfolioExperience from './PortfolioExperience'
 export const metadata: Metadata = buildMetadata({
   title: 'Portfolio',
   description:
-    'Real Rogue Studio clients, real results — case studies and reels for Sarvatra Energy, Naman Vaastu & Designs, Avera Clothing, Kairos Atelier, Nikhil Shah and more, from Jaipur, India.',
+    'Real Rogue Studio clients, real results — case studies and reels for Naman Vaastu & Designs, Avera Clothing, Kairos Atelier, Nikhil Shah and more, from Jaipur, India.',
   path: '/portfolio',
   keywords: [
     'creative agency portfolio Jaipur',

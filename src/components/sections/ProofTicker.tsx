@@ -7,8 +7,6 @@
  */
 
 const RECEIPTS = [
-  { client: 'Sarvatra Energy', result: '10X return on ad spend' },
-  { client: 'Solar leads', result: 'under ₹15 each' },
   { client: 'Naman Vaastu', result: '5X minimum ROI' },
   { client: 'The Secret Grapher', result: '1M+ view reels' },
   { client: 'Rogue Studio', result: '40M+ views delivered' },

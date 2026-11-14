@@ -131,30 +131,6 @@ export const PORTFOLIO_CLIENTS: PortfolioClient[] = [
     bunnyMatch: ['namanvaastudesigns', 'Naman Vaastu'],
   },
   {
-    id: 'sarvatra-energy',
-    name: 'Sarvatra Energy',
-    slug: 'sarvatra-energy',
-    logo: '/clients/sarvatra.jpg',
-    accent: '#f5a524',
-    industry: 'Solar & Renewable Energy',
-    tag: 'Solar & Energy',
-    instagram: 'https://www.instagram.com/sarvatraenergy/',
-    instagramHandle: '@sarvatraenergy',
-    tagline: 'Founder-led content that sells solar.',
-    summary:
-      'With them since day one — building founder-led content and running performance ads that turn trust into qualified leads.',
-    scope: ['Founder-Led Content', 'Brand Storytelling', 'Meta Ads Management', 'Lead Generation'],
-    caseStudy:
-      "We've been with Sarvatra from the very start of the brand. We built engaging, founder-led content that shows how they actually do business — the kind of transparency that builds real trust in a high-consideration purchase like solar. Alongside the content, we run their Meta ads end-to-end, consistently pulling qualified leads at under ₹15 each and returning roughly 10X on ad spend.",
-    metrics: [
-      { value: '10X', label: 'Return on ad spend' },
-      { value: '<₹15', label: 'Cost per qualified lead' },
-    ],
-    highlights: ['Brand built from day one', 'Founder-led trust content', 'Qualified lead pipeline'],
-    reels: ['/reels/sarvatra1.mp4', '/reels/sarvatra2.mp4', '/reels/sarvatra3.mp4'],
-    bunnyMatch: ['Sarvatra Energy'],
-  },
-  {
     id: 'avera-clothing',
     name: 'Avera Clothing',
     slug: 'avera-clothing',

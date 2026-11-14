@@ -67,8 +67,7 @@ export default function Pricing() {
               </span>
             </h2>
             <p className="mt-6 text-lg text-on-tertiary-fixed-variant max-w-xl">
-              Retainers, priced plainly. For context: Sarvatra Energy&rsquo;s retainer has
-              returned roughly 10X its ad spend, with qualified leads under ₹15 each.
+              Retainers, priced plainly.
             </p>
           </div>
         </FadeInUp>

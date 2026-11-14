@@ -27,7 +27,7 @@ const OFFERS = [
     title: 'Performance Ads',
     proof: '10X ROAS, leads under ₹15',
     description:
-      'Meta campaigns built on the content we shoot, so the creative and the media buying are one team. Sarvatra Energy has run on this system since day one.',
+      'Meta campaigns built on the content we shoot, so the creative and the media buying are one team.',
   },
 ]
 

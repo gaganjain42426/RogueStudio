@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import Link from 'next/link'
 import { getPortalClient } from '@/lib/portal'
 import { OverviewSkeleton } from '@/components/portal/PortalSkeletons'
 import OverviewDataSection from './OverviewDataSection'
@@ -9,7 +10,15 @@ export const metadata = { title: 'Overview — Client Portal' }
 export default async function PortalOverviewPage() {
   // cache() in getPortalClient means this is a free cache-hit — the layout
   // already ran the auth + client lookup for this request.
-  const { client } = await getPortalClient()
+  const { supabase, client } = await getPortalClient()
+
+  const { data: toSign } = await supabase
+    .from('client_documents')
+    .select('id, title')
+    .eq('client_id', client.id)
+    .eq('requires_signature', true)
+    .in('status', ['sent', 'viewed'])
+    .order('sent_at', { ascending: false })
 
   return (
     <div className="p-6 md:p-8 max-w-[1000px]">
@@ -32,6 +41,19 @@ export default async function PortalOverviewPage() {
           )}
         </div>
       </div>
+
+      {toSign?.map((doc) => (
+        <Link
+          key={doc.id}
+          href={`/portal/documents/${doc.id}`}
+          className="flex flex-wrap items-center justify-between gap-3 bg-[#fa5c1b]/10 border border-[#fa5c1b]/30 hover:bg-[#fa5c1b]/15 rounded-2xl px-5 py-4 mb-6 transition-colors"
+        >
+          <span className="text-sm text-white">
+            <strong className="font-semibold">{doc.title}</strong> is waiting for your signature.
+          </span>
+          <span className="text-sm font-semibold text-[#fa5c1b]">Read and sign</span>
+        </Link>
+      ))}
 
       {/* Stats + widget cards — streamed in as data arrives */}
       <Suspense fallback={<OverviewSkeleton />}>

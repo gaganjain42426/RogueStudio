@@ -7,6 +7,8 @@ import { LogOut } from 'lucide-react'
 
 const NAV_LINKS = [
   { href: '/portal/overview', label: 'Overview' },
+  { href: '/portal/plan', label: 'My Plan' },
+  { href: '/portal/documents', label: 'Documents' },
   { href: '/portal/tasks', label: 'Tasks' },
   { href: '/portal/calendar', label: 'Calendar' },
   { href: '/portal/payments', label: 'Payments' },

@@ -12,12 +12,14 @@ import {
   Users2,
   LogOut,
   FileText,
+  FileSignature,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 const ALL_NAV = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/clients', icon: Users, label: 'Clients' },
+  { href: '/admin/documents', icon: FileSignature, label: 'Documents' },
   { href: '/admin/workboard', icon: Kanban, label: 'Work Board' },
   { href: '/admin/calendar', icon: Calendar, label: 'Calendar' },
   { href: '/admin/payments', icon: CreditCard, label: 'Payments' },

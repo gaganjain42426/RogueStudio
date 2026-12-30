@@ -13,10 +13,26 @@ export function ViewTracker({ id }: { id: string }) {
   return null
 }
 
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+/** Kept below the server's limit in signDocument. */
+const MAX_DATA_URL_LENGTH = 390_000
+
+/** PNG of the canvas; detailed photos are scaled down so they fit the server's limit. */
+function exportSignature(canvas: HTMLCanvasElement) {
+  const full = canvas.toDataURL('image/png')
+  if (full.length <= MAX_DATA_URL_LENGTH) return full
+  const small = document.createElement('canvas')
+  small.width = canvas.width / 2
+  small.height = canvas.height / 2
+  small.getContext('2d')!.drawImage(canvas, 0, 0, small.width, small.height)
+  return small.toDataURL('image/png')
+}
+
 export default function SignPanel({ id, hash }: { id: string; hash: string }) {
   const router = useRouter()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
+  const [mode, setMode] = useState<'draw' | 'upload'>('draw')
   const [hasInk, setHasInk] = useState(false)
   const [name, setName] = useState('')
   const [agreed, setAgreed] = useState(false)
@@ -33,7 +49,7 @@ export default function SignPanel({ id, hash }: { id: string; hash: string }) {
 
   function start(e: React.PointerEvent<HTMLCanvasElement>) {
     const ctx = e.currentTarget.getContext('2d')
-    if (!ctx || pending) return
+    if (!ctx || pending || mode !== 'draw') return
     e.currentTarget.setPointerCapture(e.pointerId)
     drawing.current = true
     ctx.lineWidth = 5
@@ -58,14 +74,47 @@ export default function SignPanel({ id, hash }: { id: string; hash: string }) {
     setHasInk(false)
   }
 
+  function switchMode(next: 'draw' | 'upload') {
+    if (next === mode) return
+    clear()
+    setError('')
+    setMode(next)
+  }
+
+  async function upload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // lets the same file be chosen again
+    if (!file) return
+    clear()
+    setError('')
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError('That image is too large. Please choose one under 10 MB.')
+      return
+    }
+    try {
+      const image = await createImageBitmap(file)
+      const canvas = canvasRef.current
+      const ctx = canvas?.getContext('2d')
+      if (!canvas || !ctx) return
+      const scale = Math.min(canvas.width / image.width, canvas.height / image.height)
+      const w = image.width * scale
+      const h = image.height * scale
+      ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
+      image.close()
+      setHasInk(true)
+    } catch {
+      setError('That file could not be opened. Please choose a PNG or JPG image.')
+    }
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!hasInk) {
-      setError('Please draw your signature.')
+      setError(mode === 'draw' ? 'Please draw your signature.' : 'Please upload an image of your signature.')
       return
     }
     setError('')
-    const signature = canvasRef.current!.toDataURL('image/png')
+    const signature = exportSignature(canvasRef.current!)
     startTransition(async () => {
       try {
         const result = await signDocument({ id, name, signature, agreed, hash })
@@ -99,8 +148,42 @@ export default function SignPanel({ id, hash }: { id: string; hash: string }) {
       </div>
 
       <div>
+        <p className="text-sm text-gray-300 mb-2">Signature</p>
+        <div role="group" aria-label="How to add your signature" className="flex gap-2 mb-4">
+          {(['draw', 'upload'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              disabled={pending}
+              onClick={() => switchMode(m)}
+              className={`px-4 py-2 text-sm font-medium rounded-md border ${
+                mode === m
+                  ? 'border-[#fa5c1b] bg-[#fa5c1b]/10 text-white'
+                  : 'border-white/15 text-gray-400 hover:text-white'
+              }`}
+            >
+              {m === 'draw' ? 'Draw' : 'Upload image'}
+            </button>
+          ))}
+        </div>
+        {mode === 'upload' && (
+          <div className="mb-4">
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              aria-label="Signature image"
+              disabled={pending}
+              onChange={upload}
+              className="block w-full text-sm text-transparent file:mr-4 file:px-4 file:py-2 file:rounded-md file:border-0 file:bg-white/10 file:text-white file:font-medium file:cursor-pointer"
+            />
+            <p className="text-xs text-gray-500 mt-2">PNG or JPG. A clear photo of your signature on white paper works best.</p>
+          </div>
+        )}
         <div className="flex justify-between items-center mb-2">
-          <span id="signature-label" className="text-sm text-gray-300">Draw your signature</span>
+          <span id="signature-label" className="text-sm text-gray-300">
+            {mode === 'draw' ? 'Draw your signature below' : 'Preview'}
+          </span>
           <button type="button" onClick={clear} disabled={pending} className="text-sm text-gray-400 hover:text-white px-2 py-1">
             Clear
           </button>
@@ -115,7 +198,7 @@ export default function SignPanel({ id, hash }: { id: string; hash: string }) {
           onPointerMove={move}
           onPointerUp={() => (drawing.current = false)}
           onPointerCancel={() => (drawing.current = false)}
-          className="w-full aspect-[10/3] bg-white rounded-md touch-none cursor-crosshair"
+          className={`w-full aspect-[10/3] bg-white rounded-md ${mode === 'draw' ? 'touch-none cursor-crosshair' : ''}`}
         />
       </div>
 

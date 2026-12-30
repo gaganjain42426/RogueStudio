@@ -33,7 +33,7 @@ export default function PortalNav({ clientName }: { clientName: string }) {
       </span>
 
       {/* Nav links — scrollable on mobile */}
-      <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none flex-shrink min-w-0">
+      <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] flex-shrink min-w-0">
         {NAV_LINKS.map((link) => {
           const isActive = pathname === link.href || pathname.startsWith(link.href + '/')
           return (

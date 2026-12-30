@@ -48,7 +48,7 @@ export async function signDocument(input: {
     signature.length > MAX_SIGNATURE_LENGTH ||
     !/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(signature)
   ) {
-    return { error: 'Please draw your signature again.' }
+    return { error: 'Please add your signature again.' }
   }
 
   const { user, client, doc } = await loadOwnDocument(String(input.id))
